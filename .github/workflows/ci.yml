@@ -1,0 +1,75 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-latest
+            artifact: pipevm-v0.1.0-linux-x64
+            is_windows: false
+          - name: macos-arm64
+            os: macos-latest
+            artifact: pipevm-v0.1.0-macos-arm64
+            is_windows: false
+          - name: windows-x64
+            os: windows-latest
+            artifact: pipevm-v0.1.0-windows-x64.exe
+            is_windows: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build & Test (Unix)
+        if: ${{ !matrix.is_windows }}
+        run: |
+          make all
+          make test
+          cp pipevm "${{ matrix.artifact }}"
+
+      - name: Build & Test (Windows)
+        if: ${{ matrix.is_windows }}
+        shell: bash
+        run: |
+          gcc -O2 -Wall -Wextra -std=c11 -Iinclude -DPIPEVM_NO_ASM \
+            src/compiler.c src/runner.c src/store.c src/demos.c src/tui.c src/vm_fallback.c src/main.c \
+            -o "${{ matrix.artifact }}"
+          gcc -O2 -Wall -Wextra -std=c11 -Iinclude -DPIPEVM_NO_ASM \
+            src/compiler.c src/runner.c src/store.c src/demos.c src/tui.c src/vm_fallback.c tests/test_pipevm.c \
+            -o test_pipevm.exe
+          ./test_pipevm.exe
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+
+  release:
+    needs: build-and-test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

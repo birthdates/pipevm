@@ -1,0 +1,33 @@
+pipeline "backend-ci" {
+  stage "checkout" {
+    cmd "echo Checking out main branch"
+    tags "git,fast"
+  }
+  stage "lint" {
+    needs "checkout"
+    cmd "echo Static analysis clean (0 warnings)"
+    tags "quality"
+  }
+  stage "security-scan" {
+    needs "checkout"
+    cmd "echo Dependency audit passed"
+    tags "security"
+  }
+  stage "build" {
+    needs "lint"
+    needs "security-scan"
+    cmd "echo Release build complete"
+    retry 1
+    tags "compile"
+  }
+  stage "unit-tests" {
+    needs "build"
+    cmd "echo 128 unit tests passed"
+    tags "test"
+  }
+  stage "package" {
+    needs "unit-tests"
+    cmd "echo Artifact packaged successfully"
+    tags "release"
+  }
+}

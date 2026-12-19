@@ -1,0 +1,32 @@
+# Build outputs
+build/
+bin/
+dist/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+pipevm
+test_pipevm
+pipevm-*
+
+# Runtime data & caches
+.pipevm/
+*.pbc
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Temp / debug
+*.dSYM/
+*.log
+tmp/

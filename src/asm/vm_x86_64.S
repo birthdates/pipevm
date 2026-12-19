@@ -231,14 +231,14 @@ SYM(pipevm_exec_asm):
     movq  48(%rbx, %r15, 8), %r9
 
 .Ldo_call:
-    subq  $16, %rsp
+    subq  $8, %rsp
     movq  %r9, 0(%rsp)
     movq  40(%rbx), %rdi         /* host_ctx */
     movl  %ecx, %esi             /* op */
     movl  %eax, %edx             /* arg */
     movq  %rsp, %rcx             /* &io_value */
     call  *%r8
-    addq  $16, %rsp
+    addq  $8, %rsp
     testl %eax, %eax
     jnz   .Lsave_and_ret
     jmp   .Lloop

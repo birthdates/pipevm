@@ -8,14 +8,14 @@ UNAME_M := $(shell uname -m)
 SRC_C   := src/compiler.c src/runner.c src/store.c src/demos.c src/tui.c src/vm_fallback.c
 SRC_ASM :=
 ifeq ($(UNAME_M),arm64)
-  SRC_ASM := src/asm/vm_arm64.s
+  SRC_ASM := src/asm/vm_arm64.S
 endif
 ifeq ($(UNAME_M),aarch64)
-  SRC_ASM := src/asm/vm_arm64.s
+  SRC_ASM := src/asm/vm_arm64.S
 endif
 ifeq ($(UNAME_M),x86_64)
   ifneq ($(findstring MINGW,$(UNAME_S)),MINGW)
-    SRC_ASM := src/asm/vm_x86_64.s
+    SRC_ASM := src/asm/vm_x86_64.S
   endif
 endif
 
